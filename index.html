@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+</head>
+
+<body>
+
+<h2>Market</h2>
+
+<form method="POST" enctype="multipart/form-data">
+<input name="title" placeholder="Название">
+<input name="description" placeholder="Описание">
+<input name="lat" placeholder="Широта">
+<input name="lng" placeholder="Долгота">
+<input type="file" name="image">
+<button>Добавить</button>
+</form>
+
+<div id="map" style="height:300px;"></div>
+
+<div>
+{% for ad in ads %}
+<div>
+  <a href="/ad/{{ ad[0] }}">
+    <h3>{{ ad[1] }}</h3>
+  </a>
+
+  <a href="/add_to_cart/{{ ad[0] }}">🛒</a>
+</div>
+{% endfor %}
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+const ads = {{ ads | tojson | safe }}
+
+var map = L.map('map').setView([43.23, 76.88], 12)
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map)
+
+ads.forEach(ad => {
+  if(ad[3] && ad[4]){
+    L.marker([ad[3], ad[4]]).addTo(map)
+      .bindPopup(ad[1])
+  }
+})
+</script>
+
+</body>
+</html>
